@@ -1,0 +1,6 @@
+.facts { grid-template-columns: repeat(3, 1fr); margin-block: 56px; }
+.facts h3 { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+.facts p { margin: 0; font-size: 0.95rem; }
+.joinBand { padding-block: 80px; text-align: center; }
+.joinBand h2 { max-width: 640px; margin-inline: auto; }
+@media (max-width: 860px) { .facts { grid-template-columns: 1fr; } }

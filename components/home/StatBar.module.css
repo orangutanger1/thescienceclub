@@ -1,0 +1,16 @@
+.grid { grid-template-columns: repeat(4, 1fr); }
+.cell { text-align: center; padding: 28px 16px; display: flex; flex-direction: column-reverse; }
+.num {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+  line-height: 1;
+}
+.label {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-top: 8px;
+}
+@media (max-width: 700px) { .grid { grid-template-columns: repeat(2, 1fr); } }

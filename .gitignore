@@ -2,3 +2,5 @@ node_modules/
 .next/
 out/
 .superpowers/
+*.tsbuildinfo
+next-env.d.ts

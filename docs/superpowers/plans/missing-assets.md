@@ -90,11 +90,13 @@ images (`public/images/media/book-01.jpg`, `book-02.jpg`) are generic
 AI-illustrated artwork reading only "THE SCIENCE CLUB," not real book
 jackets with an identifiable title/author.
 
-**Interim used:** both entries in `data/media.ts` `books` are flagged as
-placeholders (`title: 'Astro Book Club Pick — title TBD'`,
-`author: 'Author TBD'`) rather than inventing plausible-sounding real book
-titles. Only 2 entries are included since only 2 covers were harvested — no
-third book was invented.
+**Interim used:** both entries in `data/media.ts` `books` are captioned as
+what the images actually are — club-made cover art, not real books
+(`title: 'The Science Club (cover art I)'` / `'The Science Club (cover art
+II)'`, `author: 'Original club artwork'`) — rather than inventing
+plausible-sounding real book titles/authors, and rather than leaving a
+"TBD" placeholder in user-visible copy. Only 2 entries are included since
+only 2 covers were harvested — no third book was invented.
 
 **Ask:** the real current/past book picks (title + author) for the Astro
 Book Club, to replace the placeholder text.

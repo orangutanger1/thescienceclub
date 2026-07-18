@@ -15,15 +15,15 @@ export const videos: Video[] = [
 // the page only says "Click on the book cover to see club members' reviews"
 // with no picks listed). The 2 harvested "book cover" images
 // (public/images/media/book-01.jpg, book-02.jpg) are generic AI-illustrated
-// artwork reading only "THE SCIENCE CLUB" — they do not depict any real,
-// identifiable book with a title/author printed on the jacket. Rather than
-// invent a plausible-sounding title/author, both entries below are flagged
-// as placeholders pending real reading-list data from the club. Only 2
-// covers exist (Task 3 harvest), so only 2 entries are included — no third
-// book was invented.
+// club artwork — not photos of real, identifiable published books. Each
+// cover's only visible text is "The Science Club," so the entries below are
+// captioned as what the images actually are (club-made cover art) rather
+// than inventing a real title/author. Only 2 covers exist (Task 3 harvest),
+// so only 2 entries are included — no third book was invented. Pending: the
+// commissioner's real reading list (see docs/superpowers/plans/missing-assets.md §5).
 export const books: Book[] = [
-  { title: 'Astro Book Club Pick — title TBD', author: 'Author TBD', cover: '/images/media/book-01.jpg' },
-  { title: 'Astro Book Club Pick — title TBD', author: 'Author TBD', cover: '/images/media/book-02.jpg' },
+  { title: 'The Science Club (cover art I)', author: 'Original club artwork', cover: '/images/media/book-01.jpg' },
+  { title: 'The Science Club (cover art II)', author: 'Original club artwork', cover: '/images/media/book-02.jpg' },
 ];
 
 export const sciFi = {

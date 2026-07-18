@@ -1,0 +1,6 @@
+.grid { grid-template-columns: repeat(3, 1fr); margin-top: 56px; }
+.logo { width: 56px; height: 56px; object-fit: contain; margin-bottom: 16px; }
+.cell p { font-size: 0.9rem; }
+.ext { font-size: 0.82rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+@media (max-width: 1000px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }

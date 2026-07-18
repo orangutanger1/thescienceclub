@@ -1,0 +1,15 @@
+.grid { grid-template-columns: repeat(4, 1fr); margin-top: 56px; }
+.cell { padding: 0; }
+.cell img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  filter: grayscale(1);
+  transition: filter 0.2s ease;
+}
+.cell:hover img { filter: none; }
+.meta { padding: 16px 20px 20px; }
+.meta h3 { margin: 0 0 4px; font-size: 1rem; }
+.meta p { margin: 0; font-size: 0.82rem; }
+@media (max-width: 1000px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 700px) { .grid { grid-template-columns: repeat(2, 1fr); } }

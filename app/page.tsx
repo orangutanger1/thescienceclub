@@ -2,6 +2,8 @@ import Hero from '@/components/home/Hero';
 import StatBar from '@/components/home/StatBar';
 import WhatWeDo from '@/components/home/WhatWeDo';
 import GroupsPreview from '@/components/home/GroupsPreview';
+import AstroBowlBand from '@/components/home/AstroBowlBand';
+import CompetitionsStrip from '@/components/home/CompetitionsStrip';
 
 export default function Home() {
   return (
@@ -10,6 +12,8 @@ export default function Home() {
       <StatBar />
       <WhatWeDo />
       <GroupsPreview />
+      <AstroBowlBand />
+      <CompetitionsStrip />
     </main>
   );
 }

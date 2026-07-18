@@ -14,8 +14,17 @@ Competitions, World Science Stars, National Astro Bowl, Astro Book Club,
 Science Fiction Writing), and 3 AI-generated book-cover/illustration images.
 None of these work well as a wide hero banner.
 
-**Interim used:** the club logo (`public/images/logo.png`), flattened onto a
-dark background, copied to `public/images/hero.jpg`.
+**Interim used:** the club logo (`public/images/logo.png`) on a plain white
+background, copied to `public/images/hero.jpg`. (Corrected from an earlier
+draft of this doc, which incorrectly described this as the logo "flattened
+onto a dark background" — the committed file is white-background.)
+
+The brief's fallback instruction for this case was "use the homepage banner
+image as interim." No distinct wide banner photo exists on the live
+homepage — the only banner-like image present in the homepage HTML (its
+`og:image`/`itemprop=image` meta tags) is the same circular club logo, so
+the logo was in fact the only banner-like image available, and using it
+satisfies the brief's fallback rule as written.
 
 **Ask:** a wide, sharp, people-filled photo from a real club meeting, event,
 or competition for the homepage hero.
@@ -24,7 +33,7 @@ or competition for the homepage hero.
 
 Same issue — no second candid/event photo was available in the harvest.
 
-**Interim used:** same club-logo-on-dark-background image, copied to
+**Interim used:** same club-logo-on-white-background image, copied to
 `public/images/about.jpg`.
 
 **Ask:** a second real photo (members working, a meeting, a competition) for
@@ -43,6 +52,34 @@ was invented.
 
 **Ask:** the real join-form URL (e.g. a Google Form) and/or a club contact
 email address.
+
+## 4. Officer headshots stuck at low resolution
+
+The original harvest rewrote all officer photo URLs to request `=w1600`
+from Google's `sitesv-images-rt` CDN, but the CDN caps output at each
+photo's true stored resolution — it does not upscale. Re-verified on
+2026-07-17 by re-fetching the live `/officers` page, re-deriving each
+officer's signed image URL fresh (these URLs are short-lived/single-use),
+and requesting each with `=w1600`, `=s1600`, `=s0`, `=w0`, `=w9999`, and no
+suffix at all. Every variant returned byte-identical native resolution for
+these five officers — confirming there is no larger version available on
+the CDN, not a harvest bug:
+
+| Officer | File | Best available resolution |
+|---|---|---|
+| Joyce Zhang | `public/images/officers/joyce-zhang.jpg` | 208×208 |
+| Jiayou He | `public/images/officers/jiayou-he.jpg` | 288×288 |
+| Nicolette Yang | `public/images/officers/nicolette-yang.jpg` | 308×308 |
+| Eason Xu | `public/images/officers/eason-xu.jpg` | 313×313 |
+| Raymond Shi | `public/images/officers/raymond-shi.jpg` | 495×495 |
+
+These will look visibly blurrier than the other 14 officer photos (900–1600px)
+when rendered at the officer grid's up-to-~300px CSS width on retina
+displays. The current files already hold the best resolution obtainable from
+the source site.
+
+**Ask:** a higher-resolution headshot (ideally ≥600px square) for each of
+Joyce Zhang, Jiayou He, Nicolette Yang, Eason Xu, and Raymond Shi.
 
 ---
 

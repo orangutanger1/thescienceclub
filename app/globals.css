@@ -1,2 +1,90 @@
-:root { color-scheme: light; }
-body { margin: 0; }
+:root {
+  color-scheme: light;
+  --paper: #fdfdfc;
+  --ink: #10192e;
+  --accent: #1b4dff;
+  --muted: #6b7280;
+  --hairline: #dcdcda;
+  --tint: #e8edff;
+  --font-body: var(--font-sauce), system-ui, sans-serif;
+  --font-display: var(--font-peace), 'Arial Black', sans-serif;
+  --container: 1200px;
+  --section-gap: clamp(80px, 12vw, 150px);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4 { margin: 0 0 0.5em; line-height: 1.1; }
+h1, h2 { font-family: var(--font-display); font-weight: 900; }
+h1 { font-size: clamp(2.4rem, 6vw, 4.2rem); }
+h2 { font-size: clamp(1.8rem, 4vw, 2.8rem); }
+h3 { font-size: 1.15rem; font-weight: 700; }
+p { margin: 0 0 1em; }
+a { color: var(--accent); }
+img { max-width: 100%; height: auto; }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- utilities ---------- */
+.container {
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: 24px;
+}
+
+.section { margin-block: var(--section-gap); }
+
+.kicker {
+  display: block;
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.muted { color: var(--muted); }
+
+/* Continuous hairline grid: container draws top+left, cells draw right+bottom */
+.hairgrid {
+  display: grid;
+  border-top: 1px solid var(--hairline);
+  border-left: 1px solid var(--hairline);
+}
+.haircell {
+  border-right: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+  padding: 32px;
+  transition: background 0.15s ease;
+}
+a.haircell { color: inherit; text-decoration: none; display: block; }
+a.haircell:hover { background: var(--tint); }
+
+/* Inverted feature band */
+.band { background: var(--ink); color: #fff; }
+.band .kicker { color: #8fa8ff; }
+.band .muted { color: #aab2c5; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

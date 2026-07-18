@@ -37,8 +37,8 @@ Decisions baked into the sequence:
 ## Animation mechanics
 
 - Hero section **pins** while ~5 viewport-heights of scroll drive the animation. Scroll-scrubbed and reversible — the user controls the pace.
-- **Zoom-quilt transitions:** each image is generated so its full frame appears as a small detail near the center of the next image. On scroll, scene N scales from 1× up to ~6× while fading; scene N+1 fades in underneath, growing from ~0.16× to 1×. A slight radial blur at each hand-off midpoint hides imperfect seams — continuity is read from motion, not pixel-perfect stitching.
-- **Implementation:** GSAP ScrollTrigger (pin + scrub). Images are plain `<img>`/`<div>` layers animated with `transform: scale()` and `opacity` — GPU-composited, no canvas.
+- **Zoom-quilt transitions:** each image is generated so its full frame appears as a small detail near the center of the next image. On scroll (a continuous camera pull-back), scene N shrinks from 1× toward ~0.16× at frame center while fading out, and scene N+1 — entering blown up at ~6× so its center detail aligns with scene N — shrinks down to 1×. A slight blur at each hand-off midpoint hides imperfect seams — continuity is read from motion, not pixel-perfect stitching.
+- **Implementation:** CSS `position: sticky` pinning + a single rAF-throttled scroll listener driving a pure timeline function (progress → per-layer scale/opacity/blur). No external animation library — the site currently has zero runtime deps beyond Next/React, and the sequencing is linear scrub math that GSAP would not simplify. Images are plain `<img>`/`<div>` layers animated with `transform: scale()` and `opacity` — GPU-composited, no canvas.
 - Captions fade in/out keyed to scroll progress windows per scene.
 
 ## Visual treatment

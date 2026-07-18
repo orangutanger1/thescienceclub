@@ -1,0 +1,28 @@
+.eventTable { width: 100%; border-collapse: collapse; margin-top: 24px; }
+.eventTable th, .eventTable td {
+  text-align: left;
+  padding: 14px 16px;
+  border: 1px solid var(--hairline);
+  font-size: 0.92rem;
+}
+.eventTable th {
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  background: var(--tint);
+}
+.status { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; font-weight: 700; }
+.upcoming { color: var(--accent); }
+.completed { color: var(--muted); }
+.subjects { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; list-style: none; margin: 24px 0; }
+.subjects li {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 6px 12px;
+  border: 1px solid var(--hairline);
+  color: var(--muted);
+}
+.prepGrid { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 700px) { .prepGrid { grid-template-columns: 1fr; } }

@@ -1,0 +1,4 @@
+.grid { grid-template-columns: repeat(3, 1fr); }
+.thumb { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; margin-bottom: 16px; background: var(--tint); }
+.cell p { font-size: 0.9rem; margin: 0; }
+@media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }

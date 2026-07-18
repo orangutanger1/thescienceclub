@@ -1,0 +1,4 @@
+.wrap { text-align: center; padding-block: 32px; }
+.wrap h2 { font-size: clamp(2rem, 5vw, 3.4rem); max-width: 760px; margin-inline: auto; }
+.wrap p { max-width: 480px; margin-inline: auto; }
+.btn { margin-top: 24px; }

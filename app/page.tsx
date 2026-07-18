@@ -4,6 +4,8 @@ import WhatWeDo from '@/components/home/WhatWeDo';
 import GroupsPreview from '@/components/home/GroupsPreview';
 import AstroBowlBand from '@/components/home/AstroBowlBand';
 import CompetitionsStrip from '@/components/home/CompetitionsStrip';
+import MediaPreview from '@/components/home/MediaPreview';
+import JoinCta from '@/components/home/JoinCta';
 
 export default function Home() {
   return (
@@ -14,6 +16,8 @@ export default function Home() {
       <GroupsPreview />
       <AstroBowlBand />
       <CompetitionsStrip />
+      <MediaPreview />
+      <JoinCta />
     </main>
   );
 }

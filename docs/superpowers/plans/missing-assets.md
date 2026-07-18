@@ -81,6 +81,24 @@ the source site.
 **Ask:** a higher-resolution headshot (ideally ≥600px square) for each of
 Joyce Zhang, Jiayou He, Nicolette Yang, Eason Xu, and Raymond Shi.
 
+## 5. Astro Book Club titles/authors (`data/media.ts`)
+
+The live `/astro-book-club` page has no book titles or authors anywhere in
+its HTML — it only says "Click on the book cover to see club members'
+reviews," with no picks actually listed. The 2 harvested "book cover"
+images (`public/images/media/book-01.jpg`, `book-02.jpg`) are generic
+AI-illustrated artwork reading only "THE SCIENCE CLUB," not real book
+jackets with an identifiable title/author.
+
+**Interim used:** both entries in `data/media.ts` `books` are flagged as
+placeholders (`title: 'Astro Book Club Pick — title TBD'`,
+`author: 'Author TBD'`) rather than inventing plausible-sounding real book
+titles. Only 2 entries are included since only 2 covers were harvested — no
+third book was invented.
+
+**Ask:** the real current/past book picks (title + author) for the Astro
+Book Club, to replace the placeholder text.
+
 ---
 
 No placeholder `_placeholder.png` files were needed for group logos or

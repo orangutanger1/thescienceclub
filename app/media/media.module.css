@@ -1,0 +1,8 @@
+.videoGrid { grid-template-columns: repeat(3, 1fr); }
+.videoGrid img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; margin-bottom: 12px; }
+.videoGrid h3 { font-size: 0.95rem; margin: 0; }
+.bookGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 24px; }
+.bookGrid img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border: 1px solid var(--hairline); }
+.bookGrid figcaption { font-size: 0.82rem; margin-top: 8px; }
+.cta { margin-top: 32px; }
+@media (max-width: 860px) { .videoGrid { grid-template-columns: 1fr; } }

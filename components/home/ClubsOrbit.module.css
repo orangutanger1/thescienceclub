@@ -1,0 +1,116 @@
+.wrap {
+  text-align: center;
+}
+.heading {
+  margin-bottom: clamp(32px, 6vw, 64px);
+}
+
+/* Orbit stage: a square arena; nodes are placed on a circle of radius --r. */
+.orbit {
+  position: relative;
+  width: min(560px, 88vw);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  --r: min(240px, 38vw);
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  animation: spin 60s linear infinite;
+}
+.orbit[data-paused='true'] .ring {
+  animation-play-state: paused;
+}
+
+.node {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(52px, 12vw, 76px);
+  height: clamp(52px, 12vw, 76px);
+  margin: calc(clamp(52px, 12vw, 76px) / -2);
+  border-radius: 50%;
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+  display: grid;
+  place-items: center;
+  /* place on circle, then counter-rotate the logo so it stays upright */
+  transform: rotate(calc(var(--i) * (360deg / var(--n))))
+    translateY(calc(var(--r) * -1));
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.node:hover {
+  border-color: var(--accent);
+  box-shadow: 0 6px 24px rgba(27, 77, 255, 0.22);
+  z-index: 3;
+}
+.logo {
+  width: 62%;
+  height: 62%;
+  object-fit: contain;
+  /* keep logo upright against ring spin + node placement */
+  transform: rotate(calc(var(--i) * (-360deg / var(--n))));
+  animation: spin-rev 60s linear infinite;
+}
+.orbit[data-paused='true'] .logo {
+  animation-play-state: paused;
+}
+
+.label {
+  position: absolute;
+  top: 105%;
+  left: 50%;
+  transform: translateX(-50%)
+    rotate(calc(var(--i) * (-360deg / var(--n))));
+  white-space: nowrap;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--paper);
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--hairline);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+.label[data-show='true'] {
+  opacity: 1;
+}
+
+.center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 22px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.15s ease;
+}
+.center:hover {
+  transform: translate(-50%, -50%) scale(1.04);
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes spin-rev {
+  to { transform: rotate(-360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring,
+  .logo {
+    animation: none !important;
+  }
+}

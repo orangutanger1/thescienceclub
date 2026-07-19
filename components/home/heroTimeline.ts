@@ -5,7 +5,10 @@ import { Z_NEAR, Z_FAR } from './heroParticles';
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const ramp = (v: number, from: number, to: number) => clamp01((v - from) / (to - from));
 
-/** Total scroll length of the pinned section, in vh (100vh stage + travel). */
+/** Total scroll length of the pinned section, in vh (100vh stage + travel).
+ * NOT read by CSS: HeroJourney.module.css's `.wrap` height (620vh desktop /
+ * 520vh mobile media query) is the actual source of truth for the pinned
+ * scroll length and must be kept in sync with this value manually. */
 export const SCROLL_VH = 620;
 
 /** Per-frame easing factor: current += (target - current) * LERP_K. */

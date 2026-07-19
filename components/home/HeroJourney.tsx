@@ -87,6 +87,11 @@ export default function HeroJourney() {
       poster.style.opacity = String(1 - release * 0.35);
       poster.style.transform = `scale(${1 - release * 0.04})`;
 
+      // Idle at rest: once fully converged to target, stop rescheduling RAF
+      // (the frame above still rendered, so the initial mount paints fine —
+      // current is pre-set equal to target before the first kick()).
+      // onScroll/ResizeObserver call kick() to restart the loop on demand.
+      if (current === target) return;
       if (inView) rafId = requestAnimationFrame(frame);
     };
 

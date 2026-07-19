@@ -46,7 +46,7 @@ export async function generateImage(model, prompt, outPath) {
     method: 'POST',
     body: JSON.stringify({
       model, prompt,
-      aspect_ratio: '16:9', resolution: '2K',
+      aspect_ratio: '16:9', resolution: '4K',
       output_format: 'png', n: 1,
     }),
   });

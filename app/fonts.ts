@@ -9,10 +9,3 @@ export const openSauce = localFont({
   variable: '--font-sauce',
   display: 'swap',
 });
-
-export const peaceSans = localFont({
-  src: './fonts/PeaceSans.woff2',
-  weight: '900',
-  variable: '--font-peace',
-  display: 'swap',
-});

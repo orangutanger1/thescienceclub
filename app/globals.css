@@ -7,7 +7,7 @@
   --hairline: #dcdcda;
   --tint: #e8edff;
   --font-body: var(--font-sauce), system-ui, sans-serif;
-  --font-display: var(--font-peace), 'Arial Black', sans-serif;
+  --font-display: var(--font-sauce), system-ui, sans-serif;
   --container: 1200px;
   --section-gap: clamp(80px, 12vw, 150px);
 }

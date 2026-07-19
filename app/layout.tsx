@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Nav from '@/components/Nav';
 import Footer from '@/components/Footer';
-import { openSauce, peaceSans } from './fonts';
+import { openSauce } from './fonts';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${openSauce.variable} ${peaceSans.variable}`}>
+    <html lang="en" className={openSauce.variable}>
       <body>
         <Nav />
         {children}

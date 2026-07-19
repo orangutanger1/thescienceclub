@@ -10,8 +10,8 @@ export default function CompetitionsStrip() {
     <section className="container section">
       <Reveal>
         <SectionHeader
-          kicker="Beyond Astro Bowl"
-          title="Train. Compete. Rank."
+          kicker="Competitions"
+          title="Train with the best."
           intro="Preparation programs led by professional educators and experienced high school volunteers."
         />
         <div className={`hairgrid ${styles.grid}`}>

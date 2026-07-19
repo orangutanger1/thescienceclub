@@ -3,7 +3,7 @@
   --paper: #fdfdfc;
   --ink: #10192e;
   --accent: #1b4dff;
-  --muted: #6b7280;
+  --muted: rgb(199, 199, 199);
   --hairline: #dcdcda;
   --tint: #e8edff;
   --font-body: var(--font-sauce), system-ui, sans-serif;
@@ -74,7 +74,7 @@ a.haircell:hover { background: var(--tint); }
 /* Inverted feature band */
 .band { background: var(--ink); color: #fff; }
 .band .kicker { color: #8fa8ff; }
-.band .muted { color: #aab2c5; }
+.band .muted { color: rgb(199, 199, 199); }
 
 .visually-hidden {
   position: absolute;

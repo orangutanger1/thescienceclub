@@ -9,7 +9,7 @@ export default function Footer() {
         <div className={styles.grid}>
           <div>
             <h3>The Science Club</h3>
-            <p style={{ maxWidth: 320, color: '#aab2c5', fontSize: '0.9rem' }}>{site.tagline}</p>
+            <p style={{ maxWidth: 320, color: 'rgb(199, 199, 199)', fontSize: '0.9rem' }}>{site.tagline}</p>
           </div>
           <div>
             <h3>Explore</h3>

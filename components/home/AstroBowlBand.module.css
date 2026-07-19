@@ -17,6 +17,6 @@
   text-transform: uppercase;
   padding: 6px 12px;
   border: 1px solid #2a3552;
-  color: #aab2c5;
+  color: rgb(199, 199, 199);
 }
 @media (max-width: 860px) { .grid { grid-template-columns: 1fr; gap: 32px; } }

@@ -1,6 +1,6 @@
-/* Scroll length: 100vh stage + ~62vh per zoom unit (Z_MAX = 8.6). */
+/* Scroll length: pinned stage + camera travel (SCROLL_VH in heroTimeline). */
 .wrap {
-  height: calc(100vh + 533vh);
+  height: 620vh;
 }
 .wrapStatic {
   height: auto;
@@ -25,6 +25,8 @@
   background: var(--ink);
   border-radius: 14px;
   overflow: hidden;
+  transform-origin: center;
+  will-change: transform, opacity;
 }
 
 .canvas,
@@ -94,23 +96,12 @@
   margin-top: 8px;
 }
 
-.cornerMarker,
-.hint,
-.marker {
+.hint {
   font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   font-size: 0.72rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: rgba(253, 253, 252, 0.55);
-}
-
-.cornerMarker {
-  position: absolute;
-  left: clamp(24px, 6vw, 80px);
-  bottom: clamp(20px, 4vh, 40px);
-}
-
-.hint {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
@@ -126,34 +117,6 @@
   50% {
     transform: translateX(-50%) translateY(6px);
   }
-}
-
-.caption {
-  position: absolute;
-  left: clamp(24px, 6vw, 80px);
-  right: clamp(24px, 6vw, 80px);
-  bottom: clamp(48px, 10vh, 110px);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  max-width: 620px;
-  text-decoration: none;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.statement {
-  font-family: var(--font-display);
-  font-weight: 900;
-  color: var(--paper);
-  font-size: clamp(1.4rem, 3.2vw, 2.5rem);
-  line-height: 1.1;
-}
-
-.groups {
-  font-size: 0.85rem;
-  letter-spacing: 0.04em;
-  color: rgba(253, 253, 252, 0.6);
 }
 
 .finale {
@@ -185,7 +148,7 @@
 
 @media (max-width: 640px) {
   .wrap {
-    height: calc(100vh + 430vh);
+    height: 520vh;
   }
   .headline {
     justify-content: flex-end;

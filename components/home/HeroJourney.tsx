@@ -1,31 +1,17 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import Button from '@/components/Button';
 import styles from './HeroJourney.module.css';
-import { HERO_SCENES, STATIC_FALLBACK_SRC } from './heroScenes';
+import { STATIC_FALLBACK_SRC } from './heroParticles';
 import {
-  progressToZ,
-  layerScale,
-  layerOpacity,
+  progressToCameraZ,
   headlineOpacity,
-  captionOpacity,
   finaleOpacity,
-  ZOOM_STEP,
+  LERP_K,
 } from './heroTimeline';
+import { createParticleRenderer, type ParticleRenderer } from './particleRenderer';
 import { createDitherRenderer, type DitherRenderer } from './ditherRenderer';
-
-const INK = '#10192e';
-
-function loadImage(src: string): Promise<HTMLImageElement> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error(`hero image failed: ${src}`));
-    img.src = src;
-  });
-}
 
 export default function HeroJourney() {
   const [mode, setMode] = useState<'journey' | 'static'>('journey');
@@ -34,66 +20,41 @@ export default function HeroJourney() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const headlineRef = useRef<HTMLDivElement>(null);
   const finaleRef = useRef<HTMLDivElement>(null);
-  const captionRefs = useRef<(HTMLAnchorElement | null)[]>([]);
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setMode('static');
       return;
     }
-
     const wrap = wrapRef.current;
     const poster = posterRef.current;
     const canvas = canvasRef.current;
     if (!wrap || !poster || !canvas) return;
 
-    let disposed = false;
-    let renderer: DitherRenderer | null = null;
-    let rafId = 0;
-    let inView = true;
-    let lastZ = -1;
-    let images: HTMLImageElement[] = [];
-
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    const scene = document.createElement('canvas');
-    const ctx = scene.getContext('2d', { alpha: false });
-    if (!ctx) {
+    const offscreen = document.createElement('canvas');
+
+    const particles = createParticleRenderer(offscreen, dpr);
+    const dither = createDitherRenderer(canvas, dpr);
+    if (!particles || !dither) {
       setMode('static');
       return;
     }
 
-    let stageW = 0;
-    let stageH = 0;
+    let disposed = false;
+    let rafId = 0;
+    let inView = true;
+    let target = 0; // target scroll progress 0..1
+    let current = 0; // eased progress
+
     const syncSize = () => {
       const rect = poster.getBoundingClientRect();
-      stageW = Math.max(1, Math.round(rect.width * dpr));
-      stageH = Math.max(1, Math.round(rect.height * dpr));
-      scene.width = stageW;
-      scene.height = stageH;
-      renderer?.resize(stageW, stageH);
-      lastZ = -1; // force redraw
-    };
-
-    const composite = (z: number) => {
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = INK;
-      ctx.fillRect(0, 0, stageW, stageH);
-      ctx.globalCompositeOperation = 'screen';
-      const base = Math.max(stageW, stageH) * 1.06;
-      for (let i = 0; i < images.length; i++) {
-        const o = layerOpacity(i, z);
-        if (o <= 0.01) continue;
-        const s = layerScale(i, z);
-        if (s > ZOOM_STEP * 1.25 || s < 0.04) continue;
-        const img = images[i];
-        const d = base * s;
-        // cover a d×d square while preserving the image's aspect ratio
-        const dw = d * Math.max(1, img.naturalWidth / img.naturalHeight);
-        const dh = d * Math.max(1, img.naturalHeight / img.naturalWidth);
-        ctx.globalAlpha = o;
-        ctx.drawImage(img, (stageW - dw) / 2, (stageH - dh) / 2, dw, dh);
-      }
+      const w = Math.max(1, Math.round(rect.width * dpr));
+      const h = Math.max(1, Math.round(rect.height * dpr));
+      offscreen.width = w;
+      offscreen.height = h;
+      particles.resize(w, h);
+      dither.resize(w, h);
     };
 
     const setOpacity = (el: HTMLElement | null, o: number) => {
@@ -102,66 +63,66 @@ export default function HeroJourney() {
       el.style.pointerEvents = o > 0.05 ? 'auto' : 'none';
     };
 
-    const frame = () => {
-      rafId = 0;
-      if (disposed || !renderer) return;
+    const readTarget = () => {
       const vh = window.innerHeight;
       const rect = wrap.getBoundingClientRect();
       const scrollable = rect.height - vh;
-      const progress = scrollable > 0 ? -rect.top / scrollable : 0;
-      const z = progressToZ(progress);
-      if (z !== lastZ) {
-        lastZ = z;
-        composite(z);
-        renderer.render(scene);
-        setOpacity(headlineRef.current, headlineOpacity(z));
-        setOpacity(finaleRef.current, finaleOpacity(z));
-        for (let i = 0; i < HERO_SCENES.length; i++) {
-          const el = captionRefs.current[i];
-          if (el) setOpacity(el, captionOpacity(i, z));
-        }
-      }
+      target = scrollable > 0 ? Math.min(1, Math.max(0, -rect.top / scrollable)) : 0;
+    };
+
+    const frame = () => {
+      rafId = 0;
+      if (disposed) return;
+      // Ease current toward target (deceleration = the scale.com feel).
+      current += (target - current) * LERP_K;
+      if (Math.abs(target - current) < 0.0002) current = target;
+
+      particles.render(progressToCameraZ(current));
+      dither.render(offscreen);
+      setOpacity(headlineRef.current, headlineOpacity(current));
+      setOpacity(finaleRef.current, finaleOpacity(current));
+
+      // Graceful handoff: fade + slightly shrink the poster as the pin releases.
+      const release = Math.max(0, (current - 0.92) / 0.08);
+      poster.style.opacity = String(1 - release * 0.35);
+      poster.style.transform = `scale(${1 - release * 0.04})`;
+
       if (inView) rafId = requestAnimationFrame(frame);
     };
 
     const kick = () => {
-      if (!rafId && !disposed && renderer) rafId = requestAnimationFrame(frame);
+      if (!rafId && !disposed) rafId = requestAnimationFrame(frame);
+    };
+    const onScroll = () => {
+      readTarget();
+      kick();
     };
 
-    const io = new IntersectionObserver(([entry]) => {
-      inView = entry.isIntersecting;
+    const io = new IntersectionObserver(([e]) => {
+      inView = e.isIntersecting;
       if (inView) kick();
     });
     const ro = new ResizeObserver(() => {
-      if (!renderer) return;
       syncSize();
       kick();
     });
 
-    Promise.all(HERO_SCENES.map((s) => loadImage(s.src)))
-      .then((loaded) => {
-        if (disposed) return;
-        images = loaded;
-        renderer = createDitherRenderer(canvas, dpr);
-        if (!renderer) {
-          setMode('static');
-          return;
-        }
-        syncSize();
-        io.observe(wrap);
-        ro.observe(poster);
-        kick();
-      })
-      .catch(() => {
-        if (!disposed) setMode('static');
-      });
+    syncSize();
+    readTarget();
+    current = target;
+    io.observe(wrap);
+    ro.observe(poster);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    kick();
 
     return () => {
       disposed = true;
       if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
       io.disconnect();
       ro.disconnect();
-      renderer?.dispose();
+      particles.dispose();
+      dither.dispose();
     };
   }, []);
 
@@ -176,69 +137,35 @@ export default function HeroJourney() {
       <div className={styles.sticky}>
         <div ref={posterRef} className={styles.poster}>
           {isStatic ? (
-            <img
-              className={styles.staticBg}
-              src={STATIC_FALLBACK_SRC}
-              alt=""
-              aria-hidden="true"
-            />
+            <img className={styles.staticBg} src={STATIC_FALLBACK_SRC} alt="" aria-hidden="true" />
           ) : (
             <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" />
           )}
           <div className={styles.scrim} aria-hidden="true" />
 
           <div ref={headlineRef} className={styles.headline}>
-            <span className={styles.kicker}>
-              For middle &amp; high school scientists
-            </span>
-            <h1 className={styles.title}>
-              Sparking a supernova of scientific breakthroughs.
-            </h1>
+            <span className={styles.kicker}>For middle &amp; high school scientists</span>
+            <h1 className={styles.title}>Sparking a supernova of scientific breakthroughs.</h1>
             <p className={styles.sub}>
-              The Science Club is a student community exploring biology,
-              physics, astronomy, AI, and everything in between — through
-              weekly meetings, research groups, and national competitions.
+              The Science Club is a student community exploring biology, physics, astronomy,
+              AI, and everything in between — through weekly meetings, research groups, and
+              national competitions.
             </p>
             <div className={styles.ctas}>
               <Button href="/groups" arrow>Explore Groups</Button>
-              <Button href="/competitions" variant="outlineLight">
-                National Astro Bowl
-              </Button>
+              <Button href="/competitions" variant="outlineLight">Competitions</Button>
             </div>
-            {!isStatic && <span className={styles.cornerMarker}>10⁻¹⁰ m</span>}
             {!isStatic && <span className={styles.hint}>Scroll ↓</span>}
           </div>
-
-          {!isStatic &&
-            HERO_SCENES.map(
-              (s, i) =>
-                s.statement && (
-                  <Link
-                    key={s.id}
-                    href="/groups"
-                    className={styles.caption}
-                    ref={(el) => {
-                      captionRefs.current[i] = el;
-                    }}
-                  >
-                    <span className={styles.marker}>{s.marker}</span>
-                    <span className={styles.statement}>{s.statement}</span>
-                    <span className={styles.groups}>{s.groups}</span>
-                  </Link>
-                ),
-            )}
 
           {!isStatic && (
             <div ref={finaleRef} className={styles.finale}>
               <p className={styles.finaleTitle}>
-                Sparking a supernova of scientific breakthroughs in the age of
-                AI.
+                Sparking a supernova of scientific breakthroughs in the age of AI.
               </p>
               <div className={styles.ctas}>
                 <Button href="/groups" arrow>Explore Groups</Button>
-                <Button href="/competitions" variant="outlineLight">
-                  National Astro Bowl
-                </Button>
+                <Button href="/competitions" variant="outlineLight">Competitions</Button>
               </div>
             </div>
           )}

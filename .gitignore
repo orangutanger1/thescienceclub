@@ -5,3 +5,5 @@ out/
 *.tsbuildinfo
 next-env.d.ts
 .vercel
+scripts/hero-film/work/
+scripts/hero-film/.env

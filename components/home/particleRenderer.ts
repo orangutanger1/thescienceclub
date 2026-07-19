@@ -28,7 +28,7 @@ void main() {
   // Fade a stage in/out by how close the camera is to its z-plane.
   int si = int(stageIndex + 0.5);
   float sz = uStageZ[si];
-  float d = abs(uCameraZ + sz); // camera travels toward -z; sz is negative
+  float d = abs(uCameraZ - sz); // distance from camera to this stage's z-plane
   float a = 1.0 - smoothstep(4.0, 12.0, d);
   vColor = color;
   vAlpha = a;
@@ -83,7 +83,10 @@ export function createParticleRenderer(
     stageIndex: { size: 1, data: field.stageIndex },
   });
 
-  const stageZ = new Float32Array(STAGES.map((s) => s.z));
+  // ogl requires array uniforms to be a plain Array (Array.isArray) — a
+  // Float32Array fails its per-element uniform lookup and silently never
+  // uploads, leaving every uStageZ[i] at 0.
+  const stageZ = STAGES.map((s) => s.z);
   const program = new Program(gl, {
     vertex: VERT,
     fragment: FRAG,

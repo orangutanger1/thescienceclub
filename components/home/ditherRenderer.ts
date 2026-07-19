@@ -90,8 +90,8 @@ export function createDitherRenderer(
   gl.uniform1f(u('u_offsetY'), 0);
   gl.uniform1f(u('u_pixelRatio'), pixelRatio);
   gl.uniform1f(u('u_type'), DitheringTypes['8x8']);
-  gl.uniform1f(u('u_pxSize'), 2);
-  gl.uniform1f(u('u_colorSteps'), 3);
+  gl.uniform1f(u('u_pxSize'), 3);
+  gl.uniform1f(u('u_colorSteps'), 6);
   gl.uniform1i(u('u_originalColors'), 1);
   gl.uniform1i(u('u_inverted'), 0);
 

@@ -1,69 +1,84 @@
-# Hero "Every Scale of Science" Scroll Journey — Design
+# Hero "Every Scale of Science" Scroll Journey — Design (v3: layered stills + paper-design dither)
 
-**Date:** 2026-07-18
-**Status:** Approved by user
-**Scope:** Replaces the current static-photo hero (`components/home/Hero.tsx`) on the home page only. All other home sections are unchanged.
+**Date:** 2026-07-18 (v3 — supersedes the v2 scrubbed-video approach)
+**Status:** Implemented
+**Scope:** Replaces the static-photo hero (`components/home/Hero.tsx`) on the home page only.
 
 ## Concept
 
-The hero opens on an atom with the club's main headline visible immediately. Scrolling zooms continuously outward through six scenes — micro to macro, "scale of the universe" style. Each scene carries a short statement tied to the club group(s) that study that scale. The journey ends on a galaxy with the club's general tagline and the CTA buttons.
+A dark navy poster (`#10192e`) inset on the site's cream paper. Inside it, a
+**scroll-driven cosmic zoom** built from **9 AI-generated still images** —
+atom → DNA → cell → eye → iris → deep space → Earth → solar system → galaxy —
+composited as concentric layers that scale and cross-fade, with
+**paper-design's image-dithering shader** (shaders.paper.design) applied to
+every frame at display time. Full-color imagery under a fixed dot screen;
+paper-colored type on top.
 
-The hero doubles as a tour of the club's groups: each scene's statement links to the relevant group.
+Every asset shares a **centered circular anchor** on a black background, so
+each zoom-out transition reads as the previous subject receding into the
+center of the next scale (the pupil becomes space, the solar system becomes a
+star in the galaxy, etc.).
 
-## Scene sequence
+## What changed from v2
 
-| # | Scene | Scale marker | Statement theme | Group(s) represented |
-|---|-------|--------------|-----------------|----------------------|
-| 1 | Atom / DNA helix | 10⁻⁹ m | Rewriting the code of life | Genome Editing & Genetic Engineering |
-| 2 | Living cell | 10⁻⁵ m | Biology, longevity, AI-accelerated research | Bio Agents, Anti-Aging Research Group |
-| 3 | Human figure (mind & body) | 10⁰ m | How minds work; engineering for medicine | Psychology Research Group, Biomedical Engineering Group, AI Life Guardian |
-| 4 | Earth from orbit | 10⁷ m | A changing planet, core to atmosphere | Earth Science Club, Climate Change Task Force |
-| 5 | Rocket / solar system | 10¹² m | Reaching for orbit | Young Aerospace Engineers Society |
-| 6 | Galaxy | 10²¹ m | Stars, galaxies, and the physics between them | Astrophysics Club |
-| — | Finale | — | "Sparking a supernova of scientific breakthroughs in the age of AI" + CTAs | Whole club; "age of AI" covers AI Research Group and AI Robotics |
+- **Scrubbed video → layered stills.** The user generated 9 matching stills
+  instead of video segments (far more art control, ~580 KB total vs 10–20 MB).
+  This is essentially v2's Appendix B contingency, promoted to the primary
+  approach. All video/ffmpeg tooling is dropped.
+- **Hand-rolled dither shader → paper-design's shader.** Per user decision,
+  the dither pass is `imageDitheringFragmentShader` from
+  `@paper-design/shaders` (pinned 0.0.77, the site's first runtime
+  dependency). Their `ShaderMount` only accepts static images, so we drive
+  the GLSL ourselves in a ~130-line WebGL2 mount that accepts a per-frame
+  canvas texture (`components/home/ditherRenderer.ts`).
+- **Ink/paper palette remap** is a guarded one-line patch appended to the
+  shader string: `color = mix(INK, PAPER, color)` before `fragColor`, so
+  black lands on ink navy, white on paper, hues in between survive.
 
-Decisions baked into the sequence:
+## Architecture (as built)
 
-- **No insect step.** No group studies that scale; five transitions is already a substantial scroll.
-- **Human scale is a rendered figure** (not a treated club photo) — same art style as the other scenes, zero coherence risk.
-- **AI groups have no physical scale** — they are represented by the finale tagline, not a scene.
+- `heroScenes.ts` — the 9 scenes: image path + optional marker/statement/groups.
+- `heroTimeline.ts` — pure math. Zoom coordinate `z` ∈ [0, 8.6]; scene *i*
+  framed at `z = i`; `ZOOM_STEP = 3.4` per scene. Layer scale
+  `3.4^(i−z)`, fade-in window `d ∈ [−1, −0.45]`, fade-out `d ∈ [0.55, 1.6]`.
+  Headline/caption/finale opacity functions.
+- `ditherRenderer.ts` — WebGL2 fullscreen-triangle mount of the paper
+  fragment shader. Uniforms: cover fit, aspect matched to canvas (1:1 texel
+  mapping), 8×8 Bayer, `pxSize 2`, `colorSteps 3`, `originalColors: true`.
+  `preserveDrawingBuffer: true` (needed for reliable presentation/capture).
+- `HeroJourney.tsx` — pinned sticky stage (~62vh scroll per z unit; less on
+  mobile). Per rAF frame: scroll → `z` → composite layers onto an offscreen
+  2D canvas (navy fill + `screen` blending, aspect-preserving cover draw,
+  dpr capped 1.5) → upload to the dither pass → write text opacities
+  directly to element styles. rAF gated by IntersectionObserver; redraws
+  only when `z` changes; ResizeObserver resyncs sizes.
 
 ## Text behavior
 
-- **On load (scene 1):** full headline ("Sparking a supernova of scientific breakthroughs.") + kicker overlaid on the atom. The message is instant; no scrolling required to understand the page. A subtle "scroll" affordance hints at the journey.
-- **Scenes 2–6:** headline gives way to per-scene captions — a kicker-style scale marker (e.g. `10⁻⁵ m`) plus one bold statement line. Captions sit lower-left, matching the current hero's text placement. Each caption links to its group page (`/groups`).
-- **Finale (on the galaxy):** the full headline returns, with the existing CTA buttons (Explore Groups / National Astro Bowl).
+- **Load (atom):** kicker + `<h1>` headline + sub + CTAs visible immediately
+  (also the no-JS/SSR state). Corner marker `10⁻¹⁰ m`, scroll hint.
+- **Scenes with captions** (DNA 10⁻⁸, cell 10⁻⁵, eye 10⁰, Earth 10⁷,
+  solar system 10¹², galaxy 10²¹): mono scale marker + bold statement +
+  group names, lower-left, linking to `/groups`. Iris and deep space are
+  caption-less transitions.
+- **Finale (z > 8.2):** centered tagline "…in the age of AI." + CTAs over the
+  held galaxy; the galaxy caption clears out before it fades in.
 
-## Animation mechanics
+## Fallbacks
 
-- Hero section **pins** while ~5 viewport-heights of scroll drive the animation. Scroll-scrubbed and reversible — the user controls the pace.
-- **Zoom-quilt transitions:** each image is generated so its full frame appears as a small detail near the center of the next image. On scroll (a continuous camera pull-back), scene N shrinks from 1× toward ~0.16× at frame center while fading out, and scene N+1 — entering blown up at ~6× so its center detail aligns with scene N — shrinks down to 1×. A slight blur at each hand-off midpoint hides imperfect seams — continuity is read from motion, not pixel-perfect stitching.
-- **Implementation:** CSS `position: sticky` pinning + a single rAF-throttled scroll listener driving a pure timeline function (progress → per-layer scale/opacity/blur). No external animation library — the site currently has zero runtime deps beyond Next/React, and the sequencing is linear scrub math that GSAP would not simplify. Images are plain `<img>`/`<div>` layers animated with `transform: scale()` and `opacity` — GPU-composited, no canvas.
-- Captions fade in/out keyed to scroll progress windows per scene.
+- `prefers-reduced-motion`, WebGL2 unavailable, or any image load failure →
+  static mode: no pin, galaxy still (dimmed, CSS `cover`) under the scrim
+  with headline + CTAs.
+- No-JS / pre-hydration: navy poster + headline + CTAs (canvas empty).
 
-## Visual treatment
+## Assets
 
-- Six AI-generated images in **one consistent painterly art direction**, generated as a matched set.
-- All frames graded to a **duotone of the brand palette**: navy ink `#10192e` shadows, paper white `#fdfdfc` highlights, electric blue `#1b4dff` accents.
-- A **fixed screen-space grain overlay** (does not scale with the images) adds print-like texture and unifies frames.
-- **No per-image dithering** — dither patterns shimmer/moiré when scaled, which is the core mechanic here. The grain overlay is fixed in screen space specifically to avoid this.
-- Each image generated with a **safe center zone** so vertical (mobile) crops keep the subject and the embedded next-scale detail.
-
-## Fallbacks & accessibility
-
-- **`prefers-reduced-motion`:** no pinning, no zoom. The hero renders the galaxy frame with headline + CTAs — equivalent to today's static hero.
-- **Mobile:** same journey, shorter scroll distance, center-cropped images.
-- **No-JS / slow load:** scene 1 (atom) renders immediately as a plain image with headline and CTAs; the animation is progressive enhancement.
-- Captions/headline maintain contrast against the duotone backgrounds (scrim if needed); focus and keyboard behavior unchanged (links/buttons remain real anchors).
-
-## Performance budget
-
-- Six images at ~1600px wide, AVIF with WebP fallback. Duotone compresses very well; target **150–250 KB total**.
-- Scene 1 preloaded (it is the LCP image); scenes 2–6 lazy-loaded on first scroll intent.
-- Animation uses only `transform`/`opacity` (compositor-only properties).
+`public/images/hero-journey/*.webp` — 9 stills, 1600 px, ~580 KB total,
+regenerated from `/mnt/c/Users/techu/Downloads/*.jpeg` by
+`scripts/prepare-hero-images.mjs` (sharp, devDependency). Prompt style for
+future assets: centered circular subject, pure black background, navy/white/
+cyan palette, no baked dithering/halftone/grain.
 
 ## Out of scope
 
-- Other home-page sections, other pages, nav/footer.
-- Sound, autoplay video, WebGL.
-- Real club photo integration (explicitly decided against for the human scene).
+Other home sections, other pages, sound, club-photo integration.

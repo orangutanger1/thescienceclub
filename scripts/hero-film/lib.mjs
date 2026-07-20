@@ -83,16 +83,15 @@ export async function generateVideo({ model, prompt, resolution, firstFramePath,
     await sleep(20000);
     const st = await api(`/videos/${job.id}`);
     if (st.status === 'completed') {
-      const url = st.unsigned_urls?.[0];
-      let buf;
-      if (url) buf = Buffer.from(await (await fetch(url)).arrayBuffer());
-      else {
-        const res = await fetch(`${OR}/videos/${job.id}/content?index=0`, {
-          headers: { Authorization: `Bearer ${apiKey()}` },
-        });
-        if (!res.ok) throw new Error(`content download ${res.status}`);
-        buf = Buffer.from(await res.arrayBuffer());
-      }
+      // unsigned_urls[0] is just the /content endpoint — it still requires
+      // the Authorization header (observed live: bare fetch → 401 JSON).
+      const url = st.unsigned_urls?.[0] ?? `${OR}/videos/${job.id}/content?index=0`;
+      const res = await fetch(url, {
+        headers: { Authorization: `Bearer ${apiKey()}` },
+      });
+      if (!res.ok) throw new Error(`content download ${res.status}: ${(await res.text()).slice(0, 200)}`);
+      const buf = Buffer.from(await res.arrayBuffer());
+      if (buf.length < 100_000) throw new Error(`suspiciously small video (${buf.length} B): ${buf.toString('utf8', 0, 200)}`);
       ensureDir(outPath);
       writeFileSync(outPath, buf);
       console.log(`  video → ${outPath} (cost $${st.usage?.cost ?? '?'})`);

@@ -41,10 +41,10 @@ export default function HeroJourney() {
     const scrubber = createFilmScrubber(
       LEGS,
       () => setMode('static'),
-      () => kick(), // decoder presented a frame — repaint even if converged
+      () => kick(), // decoder presented a frame - repaint even if converged
     );
 
-    // ?perf — on-page HUD so lag can be measured in the real browser instead
+    // ?perf - on-page HUD so lag can be measured in the real browser instead
     // of guessed at. Remove once the scrub is tuned.
     const perf = new URLSearchParams(window.location.search).has('perf');
     let hud: HTMLDivElement | null = null;
@@ -72,7 +72,7 @@ export default function HeroJourney() {
     const lastOpacity: number[] = [];
 
     const syncSize = () => {
-      // offset* (not getBoundingClientRect) — immune to the release-scale
+      // offset* (not getBoundingClientRect) - immune to the release-scale
       // transform, which would otherwise resize the buffer every frame.
       const w = Math.max(1, Math.round(poster.offsetWidth * dpr));
       const h = Math.max(1, Math.round(poster.offsetHeight * dpr));
@@ -101,11 +101,11 @@ export default function HeroJourney() {
       if (Math.abs(target - current) < 0.0002) current = target;
 
       // Upload BEFORE issuing the next seek: setProgress writes currentTime,
-      // which flips the decoder into `seeking` and drops readyState — doing it
+      // which flips the decoder into `seeking` and drops readyState - doing it
       // first discarded almost every decoded frame mid-scroll (uploads only
       // landed once scroll settled, i.e. the film visibly trailed).
       const f = scrubber.currentFrame();
-      // Upload only when the decoder actually produced a new frame — the
+      // Upload only when the decoder actually produced a new frame - the
       // texImage2D is the single most expensive op in this loop.
       if (f && f.key !== lastKey) {
         lastKey = f.key;
@@ -128,9 +128,9 @@ export default function HeroJourney() {
         el.style.pointerEvents = o > 0.5 ? 'auto' : 'none';
       }
 
-      // Graceful handoff: fade + shrink slightly as the pin releases.
+      // Graceful handoff: shrink slightly as the pin releases. No opacity
+      // fade - it dimmed the finale text and CTAs like a film over them.
       const release = Math.max(0, (current - 0.92) / 0.08);
-      poster.style.opacity = String(1 - release * 0.35);
       poster.style.transform = `scale(${1 - release * 0.04})`;
 
       if (hud) {
@@ -164,7 +164,7 @@ export default function HeroJourney() {
       }
 
       // Keep the loop alive until eased progress converges AND a frame painted
-      // (video decode is async — a converged target can still be frame-less).
+      // (video decode is async - a converged target can still be frame-less).
       if (current === target && painted) return;
       if (inView) rafId = requestAnimationFrame(frame);
     };
@@ -223,7 +223,7 @@ export default function HeroJourney() {
     <section
       ref={wrapRef}
       className={isStatic ? styles.wrapStatic : styles.wrap}
-      aria-label="The Science Club — every scale of science"
+      aria-label="The Science Club - every scale of science"
     >
       <div className={styles.sticky}>
         <div ref={posterRef} className={styles.poster}>
@@ -242,11 +242,10 @@ export default function HeroJourney() {
 
           {/* Caption 0: opening headline */}
           <div ref={setCaptionRef(0)} className={styles.headline}>
-            <span className={styles.kicker}>For middle &amp; high school scientists</span>
             <h1 className={styles.title}>Sparking a supernova of scientific breakthroughs.</h1>
             <p className={styles.sub}>
               The Science Club is a student community exploring biology, physics, astronomy,
-              AI, and everything in between — through weekly meetings, research groups, and
+              AI, and everything in between, through weekly meetings, research groups, and
               national competitions.
             </p>
             <div className={styles.ctas}>
@@ -279,9 +278,6 @@ export default function HeroJourney() {
               <p className={styles.finaleTitle}>
                 Sparking a supernova of scientific breakthroughs in the age of AI.
               </p>
-              <div className={styles.tags}>
-                <span className={styles.tag}>Astrophysics Club</span>
-              </div>
               <div className={styles.ctas}>
                 <Button href="/groups" arrow>Explore Groups</Button>
                 <Button href="/competitions" variant="outlineLight">Competitions</Button>

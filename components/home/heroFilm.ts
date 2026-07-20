@@ -19,13 +19,13 @@ export const LEGS: readonly Leg[] = [
 
 export const STATIC_FALLBACK_SRC = LEGS[0].poster;
 
-/** Pinned scroll length in vh. NOT read by CSS — HeroJourney.module.css
+/** Pinned scroll length in vh. NOT read by CSS - HeroJourney.module.css
  * `.wrap` height must be kept in sync manually. */
 export const SCROLL_VH = 760;
 
 /** Easing strength per 60fps-frame, applied time-based in the render loop:
  * alpha = 1 - (1 - LERP_K)^(dt/16.7), current += (target - current) * alpha.
- * Settle-to-0.5% is log(0.005)/log(1-K) 60fps-frames — 0.35 took ~12 (~205ms),
+ * Settle-to-0.5% is log(0.005)/log(1-K) 60fps-frames - 0.35 took ~12 (~205ms),
  * which still read as the film trailing the scroll; 0.5 settles in ~8 (~127ms).
  * Measured seek latency is 3-8ms, so the decoder absorbs this fine. */
 export const LERP_K = 0.5;

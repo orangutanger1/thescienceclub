@@ -3,8 +3,7 @@ import type { CompetitionEvent } from './types';
 export const astroBowl = {
   name: 'National Astro Bowl',
   pitch:
-    'A quiz-bowl competition run by The Science Club covering Astronomy, Biology, Chemistry, Earth Science, and Physics. Teams of students face off in fast-paced rounds at regional events across the country.',
-  subjects: ['Astronomy', 'Biology', 'Chemistry', 'Earth Science', 'Physics'],
+    'A quiz-bowl competition run by The Science Club. Teams of students face off in fast-paced rounds at regional events across the country.',
   events: [
     { name: 'Northwest Regional', date: 'January 10, 2026', city: 'Bellevue, WA', status: 'completed' },
     { name: 'California Regionals', date: 'Dates TBA', city: 'California', status: 'tba' },

@@ -45,16 +45,6 @@ img { max-width: 100%; height: auto; }
 
 .section { margin-block: var(--section-gap); }
 
-.kicker {
-  display: block;
-  color: var(--accent);
-  font-size: 0.78rem;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  margin-bottom: 12px;
-}
-
 .muted { color: var(--muted); }
 
 /* Continuous hairline grid: container draws top+left, cells draw right+bottom */
@@ -74,7 +64,6 @@ a.haircell:hover { background: var(--tint); }
 
 /* Inverted feature band */
 .band { background: var(--ink); color: #fff; }
-.band .kicker { color: #8fa8ff; }
 .band .muted { color: rgb(199, 199, 199); }
 
 .visually-hidden {

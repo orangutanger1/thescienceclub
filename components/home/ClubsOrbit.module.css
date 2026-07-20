@@ -2,39 +2,50 @@
   text-align: center;
 }
 
-/* Orbit stage: a square arena; nodes are placed on a circle of radius --r. */
+/* Orbit stage: a wide arena; nodes travel an ellipse of radii --rx / --ry.
+   The angle --a is driven from JS (rAF) so position, pausing, and the
+   "which club is at the top" logic all share one clock. */
 .orbit {
   position: relative;
-  width: min(560px, 88vw);
-  aspect-ratio: 1;
+  width: min(880px, 96vw);
+  aspect-ratio: 1.8;
   margin-inline: auto;
-  --r: min(240px, 38vw);
+  --rx: min(430px, 47vw);
+  --ry: min(225px, 25vw);
+  --tilt: -12deg; /* slants the ellipse; keep in sync with TILT_DEG in the TSX */
 }
 
 .ring {
   position: absolute;
   inset: 0;
-  animation: spin 60s linear infinite;
-}
-.orbit[data-paused='true'] .ring {
-  animation-play-state: paused;
 }
 
 .node {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: clamp(52px, 12vw, 76px);
-  height: clamp(52px, 12vw, 76px);
-  margin: calc(clamp(52px, 12vw, 76px) / -2);
-  border-radius: 50%;
+  width: clamp(70px, 16vw, 108px);
+  height: clamp(70px, 16vw, 108px);
+  margin: calc(clamp(70px, 16vw, 108px) / -2);
+  border-radius: 24%;
   background: var(--paper);
   border: 1px solid var(--hairline);
   display: grid;
   place-items: center;
-  /* place on circle, then counter-rotate the logo so it stays upright */
-  transform: rotate(calc(var(--i) * (360deg / var(--n))))
-    translateY(calc(var(--r) * -1));
+  /* Pure translation along a tilted ellipse - the node itself never
+     rotates, so logos stay upright. The ellipse-plane point (cos·rx,
+     sin·ry) is rotated by --tilt to slant the whole orbit. Depth cue:
+     shrink at the ellipse's far edge, enlarge at the near edge, selling
+     the faster-near / slower-far orbital illusion. */
+  --angle: calc(var(--a, 0deg) + var(--i) * (360deg / var(--n)));
+  --ex: calc(cos(var(--angle)) * var(--rx));
+  --ey: calc(sin(var(--angle)) * var(--ry));
+  --depth: calc((sin(var(--angle)) + 1) / 2); /* 0 = far, 1 = near */
+  transform: translate(
+      calc(var(--ex) * cos(var(--tilt)) - var(--ey) * sin(var(--tilt))),
+      calc(var(--ex) * sin(var(--tilt)) + var(--ey) * cos(var(--tilt)))
+    )
+    scale(calc(0.62 + 0.58 * var(--depth)));
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 .node[data-active='true'] {
@@ -46,12 +57,6 @@
   width: 62%;
   height: 62%;
   object-fit: contain;
-  /* keep logo upright against ring spin + node placement */
-  transform: rotate(calc(var(--i) * (-360deg / var(--n))));
-  animation: spin-rev 60s linear infinite;
-}
-.orbit[data-paused='true'] .logo {
-  animation-play-state: paused;
 }
 
 .center {
@@ -63,52 +68,46 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  max-width: min(300px, 52vw);
+  gap: 10px;
+  max-width: min(440px, 70vw);
   text-align: center;
-  text-decoration: none;
   color: var(--ink);
-}
-.center:hover .centerArrow {
-  transform: translateX(4px);
 }
 
 .lead {
-  font-size: 0.78rem;
+  font-size: 1.05rem;
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--accent);
 }
 
-.clubName {
-  font-family: var(--font-display);
-  font-size: clamp(1.1rem, 2.4vw, 1.6rem);
-  font-weight: 500;
-  line-height: 1.15;
-  animation: clubIn 0.35s ease;
+/* Fixed height (2 lines) so short vs. long club names never shift the
+   lead label or button above/below - only the name itself animates. */
+.nameBox {
+  height: calc(2 * 1.15em);
+  font-size: clamp(1.7rem, 4vw, 2.6rem);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
 }
 
-.centerArrow {
-  margin-top: 4px;
-  transition: transform 0.15s ease;
+.clubName {
+  font-family: var(--font-display);
+  font-size: inherit;
+  font-weight: 500;
+  line-height: 1.15;
+  display: inline-block;
+  animation: clubIn 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @keyframes clubIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
-}
-@keyframes spin-rev {
-  to { transform: rotate(-360deg); }
+  from { clip-path: inset(0 0 100% 0); transform: translateY(40%); }
+  to { clip-path: inset(0 0 0 0); transform: translateY(0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ring,
-  .logo,
   .clubName {
     animation: none !important;
   }

@@ -19,7 +19,6 @@ export default function MediaPreview() {
     <section className="container section">
       <Reveal>
         <SectionHeader
-          kicker="Media"
           title="Science, published."
           intro="What the club makes when it isn't competing."
         />

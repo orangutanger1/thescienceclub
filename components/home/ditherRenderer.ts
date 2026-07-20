@@ -9,7 +9,7 @@ layout(location = 0) in vec4 a_position;
 void main() { gl_Position = a_position; }`;
 
 // Palette remap appended to the shader: pure black lands on ink navy and pure
-// white on paper, hues in between survive — the poster look from the spec.
+// white on paper, hues in between survive - the poster look from the spec.
 // Guarded string patch against the pinned package version (0.0.77); if the
 // anchor ever disappears we fall back to the unpatched shader.
 const ANCHOR = 'fragColor = vec4(color, opacity);';
@@ -21,7 +21,7 @@ const FRAGMENT_SRC = imageDitheringFragmentShader.includes(ANCHOR)
 
 export interface DitherRenderer {
   /** Upload a frame (video element) and draw it through the dither pass.
-   * `aspect` is the source's width/height — the shader cover-fits it. */
+   * `aspect` is the source's width/height - the shader cover-fits it. */
   upload(source: TexImageSource, aspect: number): void;
   /** Redraw the last uploaded texture (no re-upload). */
   draw(): void;

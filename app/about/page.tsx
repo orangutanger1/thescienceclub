@@ -5,7 +5,7 @@ import { site } from '@/data/site';
 import styles from './about.module.css';
 
 export const metadata: Metadata = {
-  title: 'About & Join — The Science Club',
+  title: 'About & Join - The Science Club',
   description: 'What The Science Club is, how weekly meetings work, and how to join.',
 };
 
@@ -13,7 +13,6 @@ export default function AboutPage() {
   return (
     <main>
       <PageHeader
-        kicker="About"
         title="A club for the scientifically obsessed."
         intro={site.tagline}
       />
@@ -37,13 +36,12 @@ export default function AboutPage() {
           </div>
           <div className="haircell">
             <h3>What it costs</h3>
-            <p>Nothing — just curiosity and a Saturday evening.</p>
+            <p>Nothing, just curiosity and a Saturday evening.</p>
           </div>
         </div>
       </div>
       <section className={`band ${styles.joinBand}`}>
         <div className="container">
-          <span className="kicker">Ready?</span>
           <h2>Join the next meeting.</h2>
           <div style={{ marginTop: 24 }}>
             <Button href={site.joinUrl} arrow>Join The Science Club</Button>

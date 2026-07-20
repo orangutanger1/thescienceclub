@@ -4,7 +4,7 @@ import { officers } from '@/data/officers';
 import styles from './officers.module.css';
 
 export const metadata: Metadata = {
-  title: 'Officers — The Science Club',
+  title: 'Officers - The Science Club',
   description: 'The student officers who run The Science Club and its research groups.',
 };
 
@@ -12,7 +12,6 @@ export default function OfficersPage() {
   return (
     <main>
       <PageHeader
-        kicker="Officers"
         title="Run by students."
         intro="The leadership team behind the club and its research groups."
       />

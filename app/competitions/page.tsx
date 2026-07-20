@@ -5,7 +5,7 @@ import { astroBowl, otherCompetitions, worldScienceStars } from '@/data/competit
 import styles from './competitions.module.css';
 
 export const metadata: Metadata = {
-  title: 'Competitions — The Science Club',
+  title: 'Competitions - The Science Club',
   description: 'The National Astro Bowl, Science Bowl and Biology Bowl prep, science fair coaching, and the World Science Stars ranking.',
 };
 
@@ -13,14 +13,10 @@ export default function CompetitionsPage() {
   return (
     <main>
       <PageHeader
-        kicker="Competitions"
         title="National Astro Bowl"
         intro={astroBowl.pitch}
       />
       <div className="container" style={{ marginTop: 24 }}>
-        <ul className={styles.subjects}>
-          {astroBowl.subjects.map((s) => <li key={s}>{s}</li>)}
-        </ul>
         <table className={styles.eventTable}>
           <thead>
             <tr><th>Regional</th><th>Location</th><th>Date</th><th>Status</th></tr>
@@ -44,7 +40,6 @@ export default function CompetitionsPage() {
 
       <section className="container section">
         <SectionHeader
-          kicker="Preparation programs"
           title="Train with us."
           intro="Professional educators and experienced high school volunteers prepare members for national competitions."
         />
@@ -60,7 +55,6 @@ export default function CompetitionsPage() {
 
       <section className="container section">
         <SectionHeader
-          kicker="Rankings"
           title={worldScienceStars.name}
           intro={worldScienceStars.blurb}
         />

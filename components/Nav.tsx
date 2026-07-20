@@ -31,7 +31,7 @@ export default function Nav() {
           ))}
         </ul>
         <div className={styles.joinWrap}>
-          <Button href={site.joinUrl}>Join</Button>
+          <Button href={site.joinUrl} size="sm">Join</Button>
           <button
             className={styles.burger}
             aria-expanded={open}

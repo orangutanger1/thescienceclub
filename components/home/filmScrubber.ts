@@ -12,7 +12,7 @@ export interface FilmScrubber {
   /** Feed the eased scroll progress; converts to a coalesced seek. */
   setProgress(p: number): void;
   /** The decoded video element for the active leg, or null while none is
-   * ready. Uploaded straight to WebGL — no intermediate 2D canvas. */
+   * ready. Uploaded straight to WebGL - no intermediate 2D canvas. */
   currentFrame(): { video: HTMLVideoElement; aspect: number; key: string } | null;
   /** iOS: call once on first user gesture. */
   primeAll(): void;
@@ -39,7 +39,7 @@ interface Slot {
   ready: boolean;
   failed: boolean;
   /** Bumped when the decoder has actually presented a new frame (seeked /
-   * loadeddata) — the only moments a texture upload shows fresh pixels. */
+   * loadeddata) - the only moments a texture upload shows fresh pixels. */
   gen: number;
 }
 
@@ -139,7 +139,7 @@ export function createFilmScrubber(
       const vw = v.videoWidth || 1280;
       const vh = v.videoHeight || 720;
       // key changes only when the decoder has presented a new frame (seeked),
-      // never when a seek is merely issued — currentTime updates immediately
+      // never when a seek is merely issued - currentTime updates immediately
       // on write, long before the frame exists, and keying on it uploaded
       // stale pixels one seek-cycle behind the scroll.
       return { video: v, aspect: vw / vh, key: `${active}:${s.gen}` };

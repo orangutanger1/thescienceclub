@@ -2,18 +2,16 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 14px 24px;
+  padding: 12px 24px;
   font-family: var(--font-body);
-  font-size: 0.82rem;
+  font-size: 0.95rem;
   font-weight: 500;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   text-decoration: none;
-  border-radius: 0;
+  border-radius: 999px;
   transition: background 0.15s ease, color 0.15s ease;
 }
-.solid { background: var(--accent); color: #fff; }
-.solid:hover { background: #1440d6; }
+.solid { background: var(--ink); color: var(--paper); }
+.solid:hover { background: var(--accent); }
 .outline { border: 1px solid var(--ink); color: var(--ink); background: transparent; }
 .outline:hover { background: var(--ink); color: #fff; }
 .outlineLight { border: 1px solid #fff; color: #fff; background: transparent; }

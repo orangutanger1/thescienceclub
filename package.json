@@ -4,12 +4,11 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "serve": "npx serve@latest out"
+    "serve": "npm run build && npx serve@latest out"
   },
   "dependencies": {
     "@paper-design/shaders": "0.0.77",
     "next": "^15.3.0",
-    "ogl": "^1.0.11",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

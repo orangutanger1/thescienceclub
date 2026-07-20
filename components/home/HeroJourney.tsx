@@ -3,23 +3,22 @@
 import { useEffect, useRef, useState } from 'react';
 import Button from '@/components/Button';
 import styles from './HeroJourney.module.css';
-import { STATIC_FALLBACK_SRC } from './heroParticles';
 import {
-  progressToCameraZ,
-  headlineOpacity,
-  finaleOpacity,
+  LEGS,
   LERP_K,
-} from './heroTimeline';
-import { createParticleRenderer, type ParticleRenderer } from './particleRenderer';
-import { createDitherRenderer, type DitherRenderer } from './ditherRenderer';
+  CAPTIONS,
+  captionOpacity,
+  STATIC_FALLBACK_SRC,
+} from './heroFilm';
+import { createFilmScrubber } from './filmScrubber';
+import { createDitherRenderer } from './ditherRenderer';
 
 export default function HeroJourney() {
   const [mode, setMode] = useState<'journey' | 'static'>('journey');
   const wrapRef = useRef<HTMLElement>(null);
   const posterRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const headlineRef = useRef<HTMLDivElement>(null);
-  const finaleRef = useRef<HTMLDivElement>(null);
+  const captionRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -33,19 +32,20 @@ export default function HeroJourney() {
 
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const offscreen = document.createElement('canvas');
-
-    const particles = createParticleRenderer(offscreen, dpr);
+    const offctx = offscreen.getContext('2d');
     const dither = createDitherRenderer(canvas, dpr);
-    if (!particles || !dither) {
+    if (!offctx || !dither) {
       setMode('static');
       return;
     }
+    const scrubber = createFilmScrubber(LEGS, () => setMode('static'));
 
     let disposed = false;
     let rafId = 0;
     let inView = true;
-    let target = 0; // target scroll progress 0..1
-    let current = 0; // eased progress
+    let target = 0;
+    let current = 0;
+    let painted = false; // first film frame has reached the dither canvas
 
     const syncSize = () => {
       const rect = poster.getBoundingClientRect();
@@ -53,14 +53,7 @@ export default function HeroJourney() {
       const h = Math.max(1, Math.round(rect.height * dpr));
       offscreen.width = w;
       offscreen.height = h;
-      particles.resize(w, h);
       dither.resize(w, h);
-    };
-
-    const setOpacity = (el: HTMLElement | null, o: number) => {
-      if (!el) return;
-      el.style.opacity = String(o);
-      el.style.pointerEvents = o > 0.05 ? 'auto' : 'none';
     };
 
     const readTarget = () => {
@@ -73,25 +66,34 @@ export default function HeroJourney() {
     const frame = () => {
       rafId = 0;
       if (disposed) return;
-      // Ease current toward target (deceleration = the scale.com feel).
       current += (target - current) * LERP_K;
       if (Math.abs(target - current) < 0.0002) current = target;
 
-      particles.render(progressToCameraZ(current));
-      dither.render(offscreen);
-      setOpacity(headlineRef.current, headlineOpacity(current));
-      setOpacity(finaleRef.current, finaleOpacity(current));
+      scrubber.setProgress(current);
+      if (scrubber.drawCurrentFrame(offctx, offscreen.width, offscreen.height)) {
+        dither.render(offscreen);
+        if (!painted) {
+          painted = true;
+          canvas.style.opacity = '1';
+        }
+      }
 
-      // Graceful handoff: fade + slightly shrink the poster as the pin releases.
+      for (let i = 0; i < LEGS.length; i++) {
+        const el = captionRefs.current[i];
+        if (!el) continue;
+        const o = captionOpacity(current, i);
+        el.style.opacity = String(o);
+        el.style.pointerEvents = o > 0.5 ? 'auto' : 'none';
+      }
+
+      // Graceful handoff: fade + shrink slightly as the pin releases.
       const release = Math.max(0, (current - 0.92) / 0.08);
       poster.style.opacity = String(1 - release * 0.35);
       poster.style.transform = `scale(${1 - release * 0.04})`;
 
-      // Idle at rest: once fully converged to target, stop rescheduling RAF
-      // (the frame above still rendered, so the initial mount paints fine —
-      // current is pre-set equal to target before the first kick()).
-      // onScroll/ResizeObserver call kick() to restart the loop on demand.
-      if (current === target) return;
+      // Keep the loop alive until eased progress converges AND a frame painted
+      // (video decode is async — a converged target can still be frame-less).
+      if (current === target && painted) return;
       if (inView) rafId = requestAnimationFrame(frame);
     };
 
@@ -100,6 +102,10 @@ export default function HeroJourney() {
     };
     const onScroll = () => {
       readTarget();
+      kick();
+    };
+    const onFirstGesture = () => {
+      scrubber.primeAll();
       kick();
     };
 
@@ -118,20 +124,27 @@ export default function HeroJourney() {
     io.observe(wrap);
     ro.observe(poster);
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('pointerdown', onFirstGesture, { once: true, passive: true });
+    window.addEventListener('touchstart', onFirstGesture, { once: true, passive: true });
     kick();
 
     return () => {
       disposed = true;
       if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('pointerdown', onFirstGesture);
+      window.removeEventListener('touchstart', onFirstGesture);
       io.disconnect();
       ro.disconnect();
-      particles.dispose();
+      scrubber.dispose();
       dither.dispose();
     };
   }, []);
 
   const isStatic = mode === 'static';
+  const setCaptionRef = (i: number) => (el: HTMLDivElement | null) => {
+    captionRefs.current[i] = el;
+  };
 
   return (
     <section
@@ -141,14 +154,21 @@ export default function HeroJourney() {
     >
       <div className={styles.sticky}>
         <div ref={posterRef} className={styles.poster}>
-          {isStatic ? (
-            <img className={styles.staticBg} src={STATIC_FALLBACK_SRC} alt="" aria-hidden="true" />
-          ) : (
+          {/* Poster underlay: visible until the film's first frame paints
+              (and permanently in static mode). */}
+          <img
+            className={styles.staticBg}
+            src={STATIC_FALLBACK_SRC}
+            alt=""
+            aria-hidden="true"
+          />
+          {!isStatic && (
             <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" />
           )}
           <div className={styles.scrim} aria-hidden="true" />
 
-          <div ref={headlineRef} className={styles.headline}>
+          {/* Caption 0: opening headline */}
+          <div ref={setCaptionRef(0)} className={styles.headline}>
             <span className={styles.kicker}>For middle &amp; high school scientists</span>
             <h1 className={styles.title}>Sparking a supernova of scientific breakthroughs.</h1>
             <p className={styles.sub}>
@@ -163,11 +183,32 @@ export default function HeroJourney() {
             {!isStatic && <span className={styles.hint}>Scroll ↓</span>}
           </div>
 
+          {/* Captions 1–4: scale stops */}
+          {!isStatic &&
+            CAPTIONS.map((c, i) =>
+              c ? (
+                <div key={i} ref={setCaptionRef(i)} className={styles.caption}>
+                  <span className={styles.eyebrow}>{c.eyebrow}</span>
+                  <p className={styles.captionTitle}>{c.title}</p>
+                  <p className={styles.captionBody}>{c.body}</p>
+                  <div className={styles.tags}>
+                    {c.tags.map((t) => (
+                      <span key={t} className={styles.tag}>{t}</span>
+                    ))}
+                  </div>
+                </div>
+              ) : null,
+            )}
+
+          {/* Caption 5: finale */}
           {!isStatic && (
-            <div ref={finaleRef} className={styles.finale}>
+            <div ref={setCaptionRef(5)} className={styles.finale}>
               <p className={styles.finaleTitle}>
                 Sparking a supernova of scientific breakthroughs in the age of AI.
               </p>
+              <div className={styles.tags}>
+                <span className={styles.tag}>Astrophysics Club</span>
+              </div>
               <div className={styles.ctas}>
                 <Button href="/groups" arrow>Explore Groups</Button>
                 <Button href="/competitions" variant="outlineLight">Competitions</Button>

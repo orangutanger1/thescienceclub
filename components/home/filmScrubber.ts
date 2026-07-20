@@ -11,11 +11,25 @@ import { type Leg, progressToFilmTime } from './heroFilm';
 export interface FilmScrubber {
   /** Feed the eased scroll progress; converts to a coalesced seek. */
   setProgress(p: number): void;
-  /** Draw the current film frame cover-fit; false while no frame is ready. */
-  drawCurrentFrame(ctx: CanvasRenderingContext2D, w: number, h: number): boolean;
+  /** The decoded video element for the active leg, or null while none is
+   * ready. Uploaded straight to WebGL — no intermediate 2D canvas. */
+  currentFrame(): { video: HTMLVideoElement; aspect: number; key: string } | null;
   /** iOS: call once on first user gesture. */
   primeAll(): void;
+  /** Debug instrumentation (?perf). */
+  stats(): ScrubStats;
   dispose(): void;
+}
+
+export interface ScrubStats {
+  /** setProgress calls that issued a currentTime write. */
+  seeks: number;
+  /** setProgress calls dropped because the decoder was mid-seek. */
+  dropped: number;
+  /** Rolling mean of seek→seeked latency, ms. */
+  seekMs: number;
+  /** Worst seek→seeked latency observed, ms. */
+  seekMaxMs: number;
 }
 
 interface Slot {
@@ -24,19 +38,30 @@ interface Slot {
   loading: boolean;
   ready: boolean;
   failed: boolean;
+  /** Bumped when the decoder has actually presented a new frame (seeked /
+   * loadeddata) — the only moments a texture upload shows fresh pixels. */
+  gen: number;
 }
 
 export function createFilmScrubber(
   legs: readonly Leg[],
   onError: () => void,
+  onFrame?: () => void,
 ): FilmScrubber {
   const slots: Slot[] = legs.map(() => ({
-    video: null, url: null, loading: false, ready: false, failed: false,
+    video: null, url: null, loading: false, ready: false, failed: false, gen: 0,
   }));
   let active = 0;
   let activeT = 0;
   let primed = false;
   let disposed = false;
+
+  // ?perf instrumentation
+  let seeks = 0;
+  let dropped = 0;
+  let seekMs = 0;
+  let seekMaxMs = 0;
+  let seekStart = 0;
 
   const load = (i: number) => {
     const s = slots[i];
@@ -56,8 +81,22 @@ export function createFilmScrubber(
         v.src = s.url;
         v.addEventListener('loadeddata', () => {
           s.ready = true;
+          s.gen++;
           try { v.pause(); } catch { /* noop */ }
           if (primed) prime(v);
+          onFrame?.();
+        });
+        v.addEventListener('seeked', () => {
+          s.gen++;
+          if (seekStart) {
+            const dt = performance.now() - seekStart;
+            seekStart = 0;
+            seekMs = seekMs ? seekMs * 0.9 + dt * 0.1 : dt;
+            if (dt > seekMaxMs) seekMaxMs = dt;
+          }
+          // Wake the render loop: without this, a seek that lands after the
+          // loop converged leaves the last decoded frame un-uploaded.
+          onFrame?.();
         });
         s.video = v;
       })
@@ -84,29 +123,32 @@ export function createFilmScrubber(
       if (leg > 0) load(leg - 1);
       const s = slots[leg];
       const v = s.video;
-      if (!s.ready || !v || v.seeking) return; // coalesce: skip while seeking
+      if (!s.ready || !v) return;
+      if (v.seeking) { dropped++; return; } // coalesce: skip while seeking
       const target = t * (v.duration || 5);
       if (Math.abs(v.currentTime - target) > 0.008) {
+        seeks++;
+        seekStart = performance.now();
         try { v.currentTime = target; } catch { /* noop */ }
       }
     },
-    drawCurrentFrame(ctx, w, h) {
+    currentFrame() {
       const s = slots[active];
       const v = s?.video;
-      if (!s?.ready || !v || v.readyState < 2) return false;
-      // Cover-fit the 16:9 frame into the w×h canvas.
+      if (!s?.ready || !v || v.readyState < 2) return null;
       const vw = v.videoWidth || 1280;
       const vh = v.videoHeight || 720;
-      const scale = Math.max(w / vw, h / vh);
-      const dw = vw * scale;
-      const dh = vh * scale;
-      ctx.drawImage(v, (w - dw) / 2, (h - dh) / 2, dw, dh);
-      return true;
+      // key changes only when the decoder has presented a new frame (seeked),
+      // never when a seek is merely issued — currentTime updates immediately
+      // on write, long before the frame exists, and keying on it uploaded
+      // stale pixels one seek-cycle behind the scroll.
+      return { video: v, aspect: vw / vh, key: `${active}:${s.gen}` };
     },
     primeAll() {
       primed = true;
       for (const s of slots) if (s.video) prime(s.video);
     },
+    stats: () => ({ seeks, dropped, seekMs, seekMaxMs }),
     dispose() {
       disposed = true;
       for (const s of slots) {

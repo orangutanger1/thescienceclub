@@ -4,7 +4,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "serve": "npm run build && npx serve@latest out"
+    "serve": "rm -rf .next out && npm run build && npx serve@latest out -p 3000"
   },
   "dependencies": {
     "@paper-design/shaders": "0.0.77",

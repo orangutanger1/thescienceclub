@@ -30,15 +30,37 @@ export default function HeroJourney() {
     const canvas = canvasRef.current;
     if (!wrap || !poster || !canvas) return;
 
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    const offscreen = document.createElement('canvas');
-    const offctx = offscreen.getContext('2d');
+    // The dither pass quantizes to ~3 CSS-px dots, so rendering above 1x buys
+    // nothing visible and costs fragments quadratically.
+    const dpr = 1;
     const dither = createDitherRenderer(canvas, dpr);
-    if (!offctx || !dither) {
+    if (!dither) {
       setMode('static');
       return;
     }
-    const scrubber = createFilmScrubber(LEGS, () => setMode('static'));
+    const scrubber = createFilmScrubber(
+      LEGS,
+      () => setMode('static'),
+      () => kick(), // decoder presented a frame — repaint even if converged
+    );
+
+    // ?perf — on-page HUD so lag can be measured in the real browser instead
+    // of guessed at. Remove once the scrub is tuned.
+    const perf = new URLSearchParams(window.location.search).has('perf');
+    let hud: HTMLDivElement | null = null;
+    let hudAt = 0;
+    let rafCount = 0;
+    let rafWindowStart = 0;
+    let fps = 0;
+    let uploads = 0;
+    if (perf) {
+      hud = document.createElement('div');
+      hud.style.cssText =
+        'position:fixed;top:8px;left:8px;z-index:9999;background:#000c;color:#0f0;' +
+        'font:11px/1.45 monospace;padding:8px 10px;border-radius:6px;white-space:pre;' +
+        'pointer-events:none';
+      document.body.appendChild(hud);
+    }
 
     let disposed = false;
     let rafId = 0;
@@ -46,14 +68,16 @@ export default function HeroJourney() {
     let target = 0;
     let current = 0;
     let painted = false; // first film frame has reached the dither canvas
+    let lastKey = ''; // last frame uploaded to the GPU
+    const lastOpacity: number[] = [];
 
     const syncSize = () => {
-      const rect = poster.getBoundingClientRect();
-      const w = Math.max(1, Math.round(rect.width * dpr));
-      const h = Math.max(1, Math.round(rect.height * dpr));
-      offscreen.width = w;
-      offscreen.height = h;
+      // offset* (not getBoundingClientRect) — immune to the release-scale
+      // transform, which would otherwise resize the buffer every frame.
+      const w = Math.max(1, Math.round(poster.offsetWidth * dpr));
+      const h = Math.max(1, Math.round(poster.offsetHeight * dpr));
       dither.resize(w, h);
+      lastKey = ''; // force a redraw into the resized buffer
     };
 
     const readTarget = () => {
@@ -63,25 +87,43 @@ export default function HeroJourney() {
       target = scrollable > 0 ? Math.min(1, Math.max(0, -rect.top / scrollable)) : 0;
     };
 
+    let lastT = 0;
     const frame = () => {
       rafId = 0;
       if (disposed) return;
-      current += (target - current) * LERP_K;
+      // Time-based easing so the trail is identical on 60Hz and 120Hz displays
+      // (per-frame lerp settled twice as slow on 60Hz).
+      const now = performance.now();
+      const dt = lastT ? Math.min(100, now - lastT) : 16.7;
+      lastT = now;
+      const alpha = 1 - Math.pow(1 - LERP_K, dt / 16.7);
+      current += (target - current) * alpha;
       if (Math.abs(target - current) < 0.0002) current = target;
 
-      scrubber.setProgress(current);
-      if (scrubber.drawCurrentFrame(offctx, offscreen.width, offscreen.height)) {
-        dither.render(offscreen);
+      // Upload BEFORE issuing the next seek: setProgress writes currentTime,
+      // which flips the decoder into `seeking` and drops readyState — doing it
+      // first discarded almost every decoded frame mid-scroll (uploads only
+      // landed once scroll settled, i.e. the film visibly trailed).
+      const f = scrubber.currentFrame();
+      // Upload only when the decoder actually produced a new frame — the
+      // texImage2D is the single most expensive op in this loop.
+      if (f && f.key !== lastKey) {
+        lastKey = f.key;
+        uploads++;
+        dither.upload(f.video, f.aspect);
         if (!painted) {
           painted = true;
           canvas.style.opacity = '1';
         }
       }
+      scrubber.setProgress(current);
 
       for (let i = 0; i < LEGS.length; i++) {
         const el = captionRefs.current[i];
         if (!el) continue;
-        const o = captionOpacity(current, i);
+        const o = Math.round(captionOpacity(current, i) * 100) / 100;
+        if (o === lastOpacity[i]) continue;
+        lastOpacity[i] = o;
         el.style.opacity = String(o);
         el.style.pointerEvents = o > 0.5 ? 'auto' : 'none';
       }
@@ -90,6 +132,36 @@ export default function HeroJourney() {
       const release = Math.max(0, (current - 0.92) / 0.08);
       poster.style.opacity = String(1 - release * 0.35);
       poster.style.transform = `scale(${1 - release * 0.04})`;
+
+      if (hud) {
+        const now = performance.now();
+        rafCount++;
+        if (!rafWindowStart) rafWindowStart = now;
+        if (now - rafWindowStart >= 500) {
+          fps = (rafCount * 1000) / (now - rafWindowStart);
+          rafCount = 0;
+          rafWindowStart = now;
+        }
+        if (now - hudAt > 100) {
+          hudAt = now;
+          const s = scrubber.stats();
+          const gap = target - current;
+          // Frames for the lerp to close the current gap to 0.5% of the range.
+          const settle = Math.abs(gap) > 0.0002
+            ? Math.log(0.005 / Math.abs(gap)) / Math.log(1 - LERP_K)
+            : 0;
+          hud.textContent =
+            `raf fps    ${fps.toFixed(0)}\n` +
+            `target     ${target.toFixed(4)}\n` +
+            `current    ${current.toFixed(4)}\n` +
+            `gap        ${gap.toFixed(4)}  (${(gap * 760).toFixed(0)} vh-units)\n` +
+            `settle     ${Math.max(0, settle).toFixed(0)} frames  ~${Math.max(0, settle * 16.7).toFixed(0)} ms\n` +
+            `seeks      ${s.seeks}\n` +
+            `dropped    ${s.dropped}  (${((s.dropped / Math.max(1, s.seeks + s.dropped)) * 100).toFixed(0)}%)\n` +
+            `seek lat   ${s.seekMs.toFixed(1)} ms avg / ${s.seekMaxMs.toFixed(0)} max\n` +
+            `uploads    ${uploads}`;
+        }
+      }
 
       // Keep the loop alive until eased progress converges AND a frame painted
       // (video decode is async — a converged target can still be frame-less).
@@ -138,6 +210,7 @@ export default function HeroJourney() {
       ro.disconnect();
       scrubber.dispose();
       dither.dispose();
+      hud?.remove();
     };
   }, []);
 

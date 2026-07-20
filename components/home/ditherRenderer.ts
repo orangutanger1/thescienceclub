@@ -20,8 +20,11 @@ const FRAGMENT_SRC = imageDitheringFragmentShader.includes(ANCHOR)
   : imageDitheringFragmentShader;
 
 export interface DitherRenderer {
-  /** Upload the composited frame and draw it through the dither pass. */
-  render(source: HTMLCanvasElement): void;
+  /** Upload a frame (video element) and draw it through the dither pass.
+   * `aspect` is the source's width/height — the shader cover-fits it. */
+  upload(source: TexImageSource, aspect: number): void;
+  /** Redraw the last uploaded texture (no re-upload). */
+  draw(): void;
   /** Resize the drawing buffer (device pixels). */
   resize(width: number, height: number): void;
   dispose(): void;
@@ -97,6 +100,7 @@ export function createDitherRenderer(
 
   const uResolution = u('u_resolution');
   const uAspect = u('u_imageAspectRatio');
+  let lastAspect = 0;
 
   const texture = gl.createTexture();
   gl.activeTexture(gl.TEXTURE0);
@@ -116,9 +120,15 @@ export function createDitherRenderer(
       gl.viewport(0, 0, width, height);
       gl.uniform2f(uResolution, width, height);
     },
-    render(source) {
+    upload(source, aspect) {
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
-      gl.uniform1f(uAspect, source.width / source.height);
+      if (aspect !== lastAspect) {
+        lastAspect = aspect;
+        gl.uniform1f(uAspect, aspect);
+      }
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    },
+    draw() {
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
     dispose() {

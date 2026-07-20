@@ -3,7 +3,7 @@
   --paper: #fdfdfc;
   --ink: #10192e;
   --accent: #1b4dff;
-  --muted: rgb(199, 199, 199);
+  --muted: rgb(122, 122, 122);
   --hairline: #dcdcda;
   --tint: #e8edff;
   --font-body: var(--font-sauce), system-ui, sans-serif;
@@ -25,10 +25,11 @@ body {
 }
 
 h1, h2, h3, h4 { margin: 0 0 0.5em; line-height: 1.1; }
-h1, h2 { font-family: var(--font-display); font-weight: 700; }
+h1, h2 { font-family: var(--font-display); font-weight: 500; }
 h1 { font-size: clamp(2.4rem, 6vw, 4.2rem); }
 h2 { font-size: clamp(1.8rem, 4vw, 2.8rem); }
-h3 { font-size: 1.15rem; font-weight: 700; }
+h3 { font-size: 1.15rem; font-weight: 500; }
+strong, b { font-weight: 500; }
 p { margin: 0 0 1em; }
 a { color: var(--accent); }
 img { max-width: 100%; height: auto; }
@@ -48,7 +49,7 @@ img { max-width: 100%; height: auto; }
   display: block;
   color: var(--accent);
   font-size: 0.78rem;
-  font-weight: 700;
+  font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   margin-bottom: 12px;

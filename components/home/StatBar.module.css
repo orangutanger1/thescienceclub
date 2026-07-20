@@ -2,7 +2,7 @@
 .cell { text-align: center; padding: 28px 16px; display: flex; flex-direction: column-reverse; }
 .num {
   font-family: var(--font-display);
-  font-weight: 900;
+  font-weight: 500;
   font-size: clamp(1.8rem, 3.5vw, 2.6rem);
   line-height: 1;
 }

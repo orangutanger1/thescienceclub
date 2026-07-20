@@ -65,7 +65,7 @@ function fileToDataUri(path) {
 export async function generateVideo({ model, prompt, resolution, firstFramePath, outPath, seed }) {
   const body = {
     model, prompt, resolution,
-    aspect_ratio: '16:9', duration: 8, generate_audio: false,
+    aspect_ratio: '16:9', duration: 5, generate_audio: false,
   };
   if (seed != null) body.seed = seed;
   if (firstFramePath) {
